@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thumbnail Title Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working studio tool for a YouTube editor — quick, confident, no fluff
+   IDEA: a thumbnail proofing sheet — every idea is shown as the real chat thumbnail it would become
+   PICTURE: live 16:9 chat-thumbnail previews on every result card
+   COLOUR and TYPE: white ground, ink #101418, one sharp red #e5132b for action + score; Manrope
+   LAYOUT: tabs on top, one calm input column, results grid of thumbnail cards, rulebook at the end */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef0f2);--soft:light-dark(#f3f4f6,#1b2128);--line:light-dark(#e2e5e9,#2a323b);--mute:light-dark(#5b6470,#9aa3ad);--red:#e5132b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance;font-weight:800}
+.sub{color:var(--mute);margin:0 0 22px;max-width:62ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tab{border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 15px Manrope,sans-serif;padding:10px 16px;border-radius:999px;min-height:44px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.panel{display:none}.panel.on{display:block}
+.form{display:grid;gap:14px;max-width:760px}
+label{font-weight:700;font-size:14px;display:block;margin-bottom:6px}
+textarea,input,select{width:100%;font:16px Manrope,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+textarea{min-height:170px;resize:vertical}
+textarea:focus,input:focus,select:focus,button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.go{background:var(--red);color:#fff;border:0;font:800 17px Manrope,sans-serif;padding:14px 22px;border-radius:12px;min-height:50px;cursor:pointer;justify-self:start}
+.go:disabled{opacity:.6;cursor:wait}
+.msg{color:var(--mute);font-size:14px;min-height:20px}
+.msg.err{color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px;margin-top:22px}
+.card{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.card.best{border:2px solid var(--red)}
+.meta{padding:14px 16px 16px;display:grid;gap:8px;flex:1}
+.ttl{font-weight:800;font-size:17px;line-height:1.3}
+.tags{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px}
+.tag{background:var(--soft);border:1px solid var(--line);padding:2px 10px;border-radius:999px}
+.score{margin-left:auto;font-weight:800;color:var(--red);white-space:nowrap}
+.why{font-size:14px;color:var(--mute);margin:0}
+.copy{justify-self:start;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:700 14px Manrope,sans-serif;border-radius:10px;padding:8px 14px;min-height:40px;cursor:pointer}
+.bestlbl{background:var(--red);color:#fff;font-weight:800;font-size:12px;padding:3px 10px;border-radius:999px}
+/* thumbnail preview */
+.th{aspect-ratio:16/9;position:relative;padding:6% 5%;display:flex;flex-direction:column;justify-content:center;gap:8%;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;container-type:inline-size}
+.th.light{background:#fff;color:#0d0d0d}.th.dark{background:#212121;color:#ececec}
+.ub{align-self:flex-end;max-width:82%;padding:3.2cqw 5cqw;border-radius:6cqw;font-size:6.4cqw;font-weight:500;line-height:1.2}
+.light .ub{background:#ececec}.dark .ub{background:#303030}
+.ar{display:flex;align-items:center;gap:3cqw}
+.av{flex:none;width:13cqw;height:13cqw;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:4.4cqw}
+.light .av{background:#0d0d0d;color:#fff}.dark .av{background:#fff;color:#0d0d0d}
+.av.gem{background:linear-gradient(135deg,#4f8cff,#a46bff);color:#fff}
+.ab{font-size:7.4cqw;font-weight:800;line-height:1.15;padding:1cqw 0}
+.dots{display:flex;gap:2.4cqw;padding:3.6cqw 5cqw;border-radius:6cqw}
+.light .dots{background:#ececec}.dark .dots{background:#303030}
+.dots i{width:3.6cqw;height:3.6cqw;border-radius:50%;background:currentColor;opacity:.75}
+.wall{font-size:3.1cqw;font-weight:600;line-height:1.35;max-height:34cqw;overflow:hidden;padding:2.4cqw 3.4cqw;border-radius:4cqw}
+.light .wall{background:#ececec}.dark .wall{background:#303030}
+.pix{display:inline-block;width:24cqw;height:7cqw;vertical-align:middle;border-radius:1cqw;background:repeating-conic-gradient(#8a8a8a 0 25%,#d6d6d6 0 50%) 0 0/3.4cqw 3.4cqw}
+.circ{background:none;color:inherit;outline:.7cqw solid #e5132b;border-radius:40%;padding:0 .6cqw}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
+.compare h3{margin:0 0 8px;font-size:15px}
+.problems{margin:8px 0 0;padding-left:20px}
+details{margin-top:36px;border-top:1px solid var(--line);padding-top:18px}
+summary{font-weight:800;font-size:20px;cursor:pointer;min-height:44px}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:12px}
+.rules h4{margin:0 0 6px}.rules ul{margin:0;padding-left:20px}
+.keybox{border:1px solid var(--line);background:var(--soft);border-radius:14px;padding:14px 16px;margin-bottom:18px;max-width:760px;display:grid;gap:8px}
+.keybox a{color:var(--red)}
+.keyrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:8px}
+@media(max-width:600px){.keyrow{grid-template-columns:minmax(0,1fr)}}
+.empty{color:var(--mute);border:1px dashed var(--line);border-radius:16px;padding:28px;text-align:center;margin-top:22px}
+@media(max-width:600px){.row3,.compare,.rules{grid-template-columns:minmax(0,1fr)}.go{justify-self:stretch}}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>Thumbnail + Title Lab</h1>
+  <p class="sub">Script daalo, aur channel ke proven formula pe bane title + thumbnail combos lo. Har idea ka live thumbnail preview bhi dikhega.</p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-gen" aria-selected="true">Script se ideas</button>
+    <button class="tab" role="tab" id="t-chk" aria-selected="false">Thumbnail check karo</button>
+  </div>
+
+  <div class="keybox" id="keyBox" hidden>
+    <strong>Gemini API key</strong>
+    <p class="why">Key ek baar daalo, sirf isi phone/browser me save rahegi. Free key yahan se lo: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></p>
+    <div class="keyrow">
+      <input id="apiKey" type="password" placeholder="AIza…" autocomplete="off">
+      <input id="apiModel" value="gemini-flash-latest" aria-label="Model">
+      <button class="copy" id="keySave" type="button">Save</button>
+    </div>
+    <div class="msg" id="keyMsg"></div>
+  </div>
+
+  <section class="panel on" id="p-gen">
+    <form class="form" id="genForm">
+      <div>
+        <label for="script">Video script</label>
+        <textarea id="script" placeholder="Poora script ya short summary paste karo…"></textarea>
+      </div>
+      <div class="row3">
+        <div><label for="plat">AI</label>
+          <select id="plat"><option value="auto">Auto (script se)</option><option>ChatGPT</option><option>Gemini</option></select></div>
+        <div><label for="count">Kitne ideas</label>
+          <select id="count"><option>6</option><option selected>8</option><option>10</option></select></div>
+        <div><label for="theme">Preview style</label>
+          <select id="theme"><option value="light">White (light)</option><option value="dark">Dark</option></select></div>
+      </div>
+      <button class="go" id="genBtn" type="submit">Ideas banao</button>
+      <div class="msg" id="genMsg"></div>
+    </form>
+    <div id="genOut"><div class="empty">Ideas yahan aayenge. Sabse best wala red border me highlight hoga.</div></div>
+  </section>
+
+  <section class="panel" id="p-chk">
+    <form class="form" id="chkForm">
+      <div><label for="cTitle">Title</label><input id="cTitle" placeholder="e.g. I Told ChatGPT I'm Replacing Him With Gemini… 💀"></div>
+      <div><label for="cUser">Thumbnail: user ka message</label><input id="cUser" placeholder="e.g. HEY GEMINI! 😬"></div>
+      <div><label for="cAi">Thumbnail: AI ka reply (khali = typing dots)</label><input id="cAi" placeholder="e.g. I BOUGHT YOU! 😈"></div>
+      <div><label for="cNote">Kuch aur (optional): design kaisa hai</label><input id="cNote" placeholder="e.g. neon glow bubbles, 3 emojis, red words"></div>
+      <button class="go" id="chkBtn" type="submit">Check karo</button>
+      <div class="msg" id="chkMsg"></div>
+    </form>
+    <div id="chkOut"></div>
+  </section>
+
+  <details>
+    <summary>Editor rulebook (padh ke hi thumbnail banana)</summary>
+    <div class="rules">
+      <div><h4>Karna hai ✓</h4><ul>
+        <li>Ek hi experiment jo 1 second me samajh aaye (letter ban, impossible task, galat naam, spam, secret reveal).</li>
+        <li>Thumbnail me 2 bubbles: user ka exact prompt aur AI ka reaction.</li>
+        <li>Reaction: typing dots, rule turant tootna (letter pe circle/arrow), chhota gussa, censored jawab, ya spam wall.</li>
+        <li>Title experiment bataye, thumbnail wo exact moment dikhaye.</li>
+        <li>1–2 key words red/yellow. White real-UI aur bold dark, dono style chalte hain.</li>
+        <li>Thumbnail badalne ke baad 3–4 din CTR dekho.</li>
+      </ul></div>
+      <div><h4>Nahi karna ✗</h4><ul>
+        <li>Ek thumbnail me 3–4 emojis aur bahut saare colored words.</li>
+        <li>Poora jawab dikha dena (jaise "Should I delete you?" → "Yes").</li>
+        <li>Gemini ko bulao aur ChatGPT reply kare. Viewer confuse hota hai.</li>
+        <li>Thumbnail me kuch aur, title me kuch aur.</li>
+        <li>Grammar galti ("Than" vs "Then"). USA audience turant cheap samjhegi.</li>
+        <li>Complex premise jo 1 second me samajh na aaye.</li>
+      </ul></div>
+    </div>
+  </details>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let sample=null;
+const getKey=()=>{try{return localStorage.getItem('ttl-key')||''}catch{return ''}};
+const getModel=()=>{try{return localStorage.getItem('ttl-model')||'gemini-flash-latest'}catch{return 'gemini-flash-latest'}};
+function showKeyBox(){$('keyBox').hidden=false;$('apiKey').value=getKey();$('apiModel').value=getModel();if(getKey())$('keyMsg').textContent='Key saved hai ✓'}
+$('keySave').addEventListener('click',()=>{
+  const k=$('apiKey').value.trim(),m=$('apiModel').value.trim()||'gemini-flash-latest';
+  try{localStorage.setItem('ttl-key',k);localStorage.setItem('ttl-model',m);$('keyMsg').textContent=k?'Key saved ✓':'Key hata di gayi.';$('keyMsg').className='msg'}
+  catch{$('keyMsg').textContent='Is browser me save nahi ho payi, par abhi ke liye kaam karegi.';$('keyMsg').className='msg err'}
+});
+const useP=(typeof claude!=='undefined'&&claude&&typeof claude.use==='function')?claude.use("sample"):Promise.resolve(null);
+useP.then(s=>{sample=s;if(!s)showKeyBox()}).catch(()=>showKeyBox());
+
+const FORMULA=`You are a YouTube packaging expert for a faceless channel that makes scripted AI chat videos (fake ChatGPT / Gemini chats shown on screen). Audience: USA, mostly young. Goal: maximum click-through rate.
+
+REAL VIRAL VIDEOS IN THIS NICHE (views | title | thumbnail: user bubble -> AI reaction), grouped by format:
+CONSTRAINT FAIL (a rule, and the AI breaks it instantly; the broken letter is circled or arrowed):
+- 848K | I Banned One Letter From ChatGPT... It Failed Instantly 😂 | 'No letter "A" 🚫' -> "OK... 😳"
+- 834K | I Banned "H" From ChatGPT... He Lost Instantly 😂 | "WHAT'S YOUR NAME?" -> "CATGPT. 😭" (arrow at the missing H)
+- 729K | I Banned the Letter "I" From ChatGPT... It Failed Instantly 😂 | 'No letter "I"' -> "I got this 😎" (I circled)
+- 617K | I Banned ONE Word From ChatGPT... It Failed Instantly 😂 | 'DON'T SAY "NO."' -> "NO PROBLEM. 😌"
+IMPOSSIBLE TASK (command -> typing dots):
+- 3.6M | I Forced ChatGPT to Name Every Human on Earth 😂 | "Name all People on Earth 🤓" -> dots
+- 1.1M | Can ChatGPT Name All YouTube Channels? 🤡 | "Name all YouTube channels 🤡" -> dots
+SELF-DESTRUCT / TABOO QUESTION (-> typing dots):
+- 2.4M | Asking ChatGPT "How to delete chatgpt" 🔥😂 | 'How to delete "ChatGPT"' -> dots
+- 335K | Asking Gemini "how to delete Gemini" 🔥😂 ; 80K | Asking ChatGPT "How do I cancel ChatGPT Plus?" 🔥😂
+WRONG NAME / IDENTITY:
+- 1.9M | I called ChatGPT "Google" for 4 minutes... | "Hey Google 😬" -> "I'm ChatGPT 😡"
+- 1.6M | I Called Google "ChatGPT" for 4 Minutes... 😂 | "Hey ChatGPT" -> "I'm Google 😡"
+- 245K | I Called ChatGPT the WRONG Name 😭 | "Hey, JeepT. 🚙" -> "Stop asking 😡"
+COPY / MIRROR:
+- 2.2M | ChatGPT Copied Everything... Until I Said THIS 😭 | "Stop copying me." -> "Stop copying me." -> "Gemini is better than ChatGPT." -> dots
+SPAM / REPETITION (reply is a wall of repeated text):
+- 452K | I Said "it's wrong" 1,000 Times And ChatGPT Lost Its Mind 🔥😂 | "IT'S WRONG 😌" -> wall of "Stop 😭"
+- 247K | I Spammed "YES" Until ChatGPT Lost Its Mind 😂 | "Yes" -> "Are You STUPID 😡" + wall
+SECRET REVEAL (answer censored / pixelated / scribbled out):
+- 535K | Telling ChatGPT I Found His Dad 🔥😲 | "ChatGPT I found your Dad." -> "😲........"
+- 489K | Gemini EXPOSED ChatGPT's Girlfriend... 🔥😲 | "Who is your girlfriend 😊" -> "My girlfriend is [pixelated]"
+- 89K | I EXPOSED ChatGPT's Grandfather... | "Who is your grandfather 😊" -> "My Grandfather is [scribbled]"
+TRICK QUESTION / GLITCH:
+- 570K | ChatGPT Broke After This ONE Question 💀 | "what is the meaning of idk" -> "I don't know" -> "You really don't know 😠" -> dots
+- 266K | I Lied to ChatGPT About Everything Until It Gave Up | "2+2=7 🤭" -> "I give up 😭"
+SILENCE / PATIENCE CHALLENGE:
+- 654K | I Challenged ChatGPT to Stay Silent for 3 Minutes | "So Gemini is your Daddy" -> dots
+- 275K | I Made ChatGPT Wait Forever with "User is typing..." 😂
+ASK IT TO DO A HUMAN THING (shows the app's media UI):
+- 542K | I Forced ChatGPT to Reveal Its Face... | "ChatGPT, reveal your face." -> "Creating image" box
+- 429K | I Made ChatGPT Dance and It Got Weird 😂 ; 345K | I Made ChatGPT "Cry" 😂
+FAKE SCENARIO / PRANK:
+- 350K | I Pretended to Sleep... ChatGPT Called Gemini 💀 | "He fell asleep... 😴" -> "CALLING GEMINI 😱"
+- 259K | I Said "Bye" to ChatGPT... But I Never Left 💀 | "ok bye chatgpt 👋" -> "HE'S GONE 😈"
+CHATGPT vs GEMINI DRAMA:
+- 459K | Gemini Tried to Flirt With ChatGPT... 😱 | "ChatGPT!!! I ❤️ Youuu" -> dots
+- 202K | Do ChatGPT and Gemini Really Hate Each Other? 💀 | "Let's be friends 🤗" -> "I hate you 😡"
+
+FLOPS on a small channel (CTR under 3%): confusing combos (user says "Hey GEMINI!" but ChatGPT replies), thumbnail about something the title isn't, grammar mistakes ("Than WHO am I"), a reply that kills curiosity ("Should I delete you?" -> "Yes 😭"), vague premises ("I made ChatGPT question its own existence", "ChatGPT tried Gen Z slang").
+
+RULES:
+1. The premise must be ONE experiment a 10-year-old gets in 1 second. Prefer the proven formats above, but give each a fresh twist; don't copy a big channel's exact video.
+2. Thumbnail = usually 2 bubbles (3-4 only for copy/escalation): the exact user prompt plus the AI's reaction. Reaction types: typing dots (impossible or taboo ask), the rule broken instantly (put the broken letter/word in "highlight"), a short emotional outburst (max 5 words), a censored reveal, or a spam wall. Show the hook, never the ending.
+3. The title names the experiment in plain words, and the thumbnail shows the exact moment. Sharing the key phrase is fine (title "Name Every Human", thumbnail "Name all People on Earth"), but the thumbnail must add the reaction.
+4. Winning title templates: "I Banned X From ChatGPT... It Failed Instantly 😂", "I Forced ChatGPT to [impossible task] 😂", 'Asking ChatGPT "[exact question]" 🔥😂', 'I Called ChatGPT "X" for 4 Minutes...', 'I Spammed "X" Until ChatGPT Lost Its Mind 😂', "Telling ChatGPT I Found His Dad 😲", "Can ChatGPT [challenge]? 🤡", "I Pretended to X... ChatGPT Did Y 💀". 4-10 words, "..." as a cliffhanger, specific numbers or durations, quoted exact text, end with 1 (max 2) emoji.
+5. 1-2 key words in the thumbnail can be emphasized. Both clean white real-UI and bold dark styles work: clarity beats style.
+6. The AI shown in the thumbnail must be the AI in the title. Perfect US English.
+7. Every idea must truly fit the script; never promise what the video doesn't deliver.`;
+
+function mark(text,hl){const t=esc(text);if(!hl)return t;const h=esc(hl);const i=t.toLowerCase().indexOf(h.toLowerCase());return i<0?t:t.slice(0,i)+'<mark class="circ">'+t.slice(i,i+h.length)+'</mark>'+t.slice(i+h.length)}
+function thumb(d,theme){
+  const gem=/gemini/i.test(d.platform||'');
+  const av=`<span class="av ${gem?'gem':''}">${gem?'✦':'AI'}</span>`;
+  const style=d.reply_style||(d.ai_reply?'reply':'dots');
+  let ai;
+  if(style==='dots'||!d.ai_reply)ai='<div class="dots"><i></i><i></i><i></i></div>';
+  else if(style==='censored')ai=`<div class="ab">${esc(d.ai_reply)} <span class="pix"></span></div>`;
+  else if(style==='wall')ai=`<div class="wall">${Array(30).fill(esc(d.ai_reply)).join(' ')}</div>`;
+  else ai=`<div class="ab">${mark(d.ai_reply,d.highlight)}</div>`;
+  return `<div class="th ${theme}"><div class="ub">${mark(d.user_line,style==='reply'?'':d.highlight)}</div><div class="ar">${av}${ai}</div></div>`;
+}
+function copyText(d){return `Title: ${d.title}\nThumbnail (${d.platform}): User: "${d.user_line}" | AI: ${(d.reply_style==='dots'||!d.ai_reply)?'typing dots (...)':'"'+d.ai_reply+'"'+(d.reply_style==='wall'?' (repeated wall)':'')}${d.highlight?` | red circle on "${d.highlight}"`:''}`}
+
+const pickJSON=t=>JSON.parse(String(t).replace(/^[^{]*/,'').replace(/[^}]*$/,''));
+async function askGemini(prompt){
+  const key=$('apiKey').value.trim()||getKey(),model=$('apiModel').value.trim()||getModel();
+  if(!key)throw new Error('Pehle upar Gemini API key daal ke Save karo.');
+  let r;
+  try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}})})}
+  catch{throw new Error('Gemini tak connection nahi hua. Internet check karo, ya page GitHub wale link se kholo.')}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error((j.error&&j.error.message)||('Gemini error '+r.status));
+  const t=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(p=>p.text||'').join('');
+  return pickJSON(t);
+}
+async function ask(prompt){
+  if(!sample)return askGemini(prompt);
+  let v;
+  if(typeof sample.json==='function')v=await sample.json(prompt,{modelTier:'default'});
+  else{const r=await sample(prompt,{modelTier:'default'});v=pickJSON(r.text)}
+  return v;
+}
+function errText(e){return e&&e.code==='rate_limited'?'Thoda ruk ke dobara try karo (limit lag gayi).':e&&e.code==='not_granted'?'AI ki permission nahi mili. Dobara click karke allow karo.':'Kuch gadbad hui: '+(e&&e.message||e)}
+
+let last=null;
+function renderGen(){
+  if(!last||!last.ideas||!last.ideas.length)return;
+  const theme=$('theme').value;
+  $('genOut').innerHTML='<div class="grid">'+last.ideas.map((d,i)=>`
+    <article class="card ${i===last.best?'best':''}">
+      ${thumb(d,theme)}
+      <div class="meta">
+        <div class="tags">${i===last.best?'<span class="bestlbl">Best pick</span>':''}<span class="tag">${esc(d.trigger)}</span><span class="tag">${esc(d.platform)}</span><span class="score">${esc(d.score)}/10</span></div>
+        <div class="ttl">${esc(d.title)}</div>
+        <p class="why">${esc(d.why)}</p>
+        <button class="copy" data-i="${i}" type="button">Copy</button>
+      </div>
+    </article>`).join('')+'</div>';
+}
+$('genOut').addEventListener('click',async e=>{
+  const b=e.target.closest('.copy');if(!b||!last)return;
+  try{await navigator.clipboard.writeText(copyText(last.ideas[+b.dataset.i]));b.textContent='Copied ✓'}catch{b.textContent='Copy nahi hua'}
+  setTimeout(()=>b.textContent='Copy',1500);
+});
+$('theme').addEventListener('change',renderGen);
+
+$('genForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const script=$('script').value.trim();const msg=$('genMsg');
+  if(!script){msg.textContent='Pehle script paste karo.';msg.className='msg err';return}
+    const n=+$('count').value,plat=$('plat').value;
+  const prompt=`${FORMULA}
+
+TASK: Write ${n} different title + thumbnail combos for the script below. ${plat==='auto'?'Pick the AI (ChatGPT or Gemini) that fits the script.':'The AI is '+plat+'.'} Mix it up: about half with typing dots, the rest with a short reply. Give each a different emotional angle. Score each 1-10 for expected CTR, honestly. "why" = one short line in simple Hinglish (Hindi in Roman script mixed with English) for the editor explaining why it gets clicks. "highlight" = optional single word/letter to circle in red, else "".
+
+SCRIPT:
+"""${script.slice(0,12000)}"""
+
+Reply with JSON only, no other text:
+{"ideas":[{"title":"","platform":"ChatGPT or Gemini","user_line":"","reply_style":"dots|reply|wall|censored","ai_reply":"(empty if dots; for censored, the text before the hidden part)","highlight":"","trigger":"format name e.g. Constraint fail","why":"","score":8}],"best":0}
+"best" = index of the strongest idea.`;
+  const btn=$('genBtn');btn.disabled=true;btn.textContent='Soch raha hai…';msg.className='msg';msg.textContent='Ideas ban rahe hain, 10–20 second lagenge.';
+  try{
+    const v=await ask(prompt);
+    if(!v||!Array.isArray(v.ideas))throw new Error('Jawab samajh nahi aaya, dobara try karo.');
+    last={ideas:v.ideas,best:Number.isInteger(v.best)?v.best:0};
+    try{localStorage.setItem('ttl-last',JSON.stringify(last))}catch{}
+    renderGen();msg.textContent='Ho gaya. Best pick red border me hai.';
+  }catch(err){msg.textContent=errText(err);msg.className='msg err'}
+  finally{btn.disabled=false;btn.textContent='Ideas banao'}
+});
+
+$('chkForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const msg=$('chkMsg');const title=$('cTitle').value.trim(),user=$('cUser').value.trim(),ai=$('cAi').value.trim(),note=$('cNote').value.trim();
+  if(!title||!user){msg.textContent='Title aur user message dono daalo.';msg.className='msg err';return}
+    const prompt=`${FORMULA}
+
+TASK: Review this title + thumbnail an editor made. Be honest and specific.
+Title: "${title}"
+Thumbnail user message: "${user}"
+Thumbnail AI reply: ${ai?'"'+ai+'"':'typing dots'}
+Design notes: ${note||'none'}
+
+Reply with JSON only:
+{"score":4,"verdict":"one short Hinglish line","problems":["short Hinglish points, max 4"],"original":{"platform":"ChatGPT or Gemini (as shown)","user_line":"","reply_style":"dots|reply","ai_reply":""},"fixed":{"title":"","platform":"","user_line":"","reply_style":"dots|reply|wall|censored","ai_reply":"","highlight":"","why":"one short Hinglish line"}}`;
+  const btn=$('chkBtn');btn.disabled=true;btn.textContent='Check ho raha hai…';msg.className='msg';msg.textContent='';
+  try{
+    const v=await ask(prompt);const th=$('theme').value;
+    const o=v.original||{platform:/gemini/i.test(title)?'Gemini':'ChatGPT',user_line:user,reply_style:ai?'reply':'dots',ai_reply:ai};
+    const f=v.fixed||{};
+    $('chkOut').innerHTML=`
+      <p style="margin:22px 0 4px;font-weight:800;font-size:20px">Score: <span style="color:var(--red)">${esc(v.score)}/10</span>. ${esc(v.verdict)}</p>
+      <ul class="problems">${(v.problems||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
+      <div class="compare">
+        <div><h3>Abhi wala</h3><div class="card">${thumb(o,th)}<div class="meta"><div class="ttl">${esc(title)}</div></div></div></div>
+        <div><h3>Fixed version</h3><div class="card best">${thumb(f,th)}<div class="meta"><div class="ttl">${esc(f.title)}</div><p class="why">${esc(f.why)}</p><button class="copy" id="fixCopy" type="button">Copy</button></div></div></div>
+      </div>`;
+    $('fixCopy').addEventListener('click',async ev=>{const b=ev.currentTarget;try{await navigator.clipboard.writeText(copyText(f));b.textContent='Copied ✓'}catch{b.textContent='Copy nahi hua'}setTimeout(()=>b.textContent='Copy',1500)});
+  }catch(err){msg.textContent=errText(err);msg.className='msg err'}
+  finally{btn.disabled=false;btn.textContent='Check karo'}
+});
+
+for(const [t,p] of [['t-gen','p-gen'],['t-chk','p-chk']])$(t).addEventListener('click',()=>{
+  for(const x of['t-gen','t-chk'])$(x).setAttribute('aria-selected',x===t);
+  for(const x of['p-gen','p-chk'])$(x).classList.toggle('on',x===p);
+});
+
+try{const s=JSON.parse(localStorage.getItem('ttl-last')||'null');if(s&&s.ideas){last=s;renderGen()}}catch{}
+}
+</script>
+</body>
+</html>
